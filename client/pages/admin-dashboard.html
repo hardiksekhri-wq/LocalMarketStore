@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Local Market Online Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body data-page="admin-dashboard" class="bg-slate-50">
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <a href="/index.html" class="flex items-center gap-2 font-display font-bold text-xl text-blue-800">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 8L5.5 5H18.5L20 8" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 8H20L19 20H5L4 8Z" stroke="#1d4ed8" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 11V16M12 11V16M15 11V16" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round"/></svg>
+          LocalMarket
+        </a>
+        <div class="hidden md:flex items-center gap-6">
+          <a href="/index.html" data-nav="home" class="nav-link">Home</a>
+          <a href="/pages/products.html" data-nav="products" class="nav-link">Products</a>
+          <a href="/pages/about.html" data-nav="about" class="nav-link">About</a>
+          <a href="/pages/contact.html" data-nav="contact" class="nav-link">Contact</a>
+          <a href="/pages/cart.html" data-nav="cart" class="nav-link relative">Cart<span id="cartBadge" class="hidden absolute -top-2 -right-3 bg-blue-700 text-white text-xs rounded-full px-1.5 py-0.5">0</span></a>
+        </div>
+        <div class="hidden md:flex items-center gap-4" id="navAuthLinks"></div>
+        <button id="navToggle" type="button" class="md:hidden btn-icon" aria-label="Toggle menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div id="mobileMenu" class="md:hidden hidden pb-4">
+        <div class="flex flex-col gap-3">
+          <a href="/index.html" class="nav-link">Home</a>
+          <a href="/pages/products.html" class="nav-link">Products</a>
+          <a href="/pages/about.html" class="nav-link">About</a>
+          <a href="/pages/contact.html" class="nav-link">Contact</a>
+          <a href="/pages/cart.html" class="nav-link">Cart</a>
+          <div id="mobileAuthLinks" class="flex flex-col gap-3 pt-3 border-t border-slate-100"></div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- ===== Admin Login Gate (shown until an admin token is present) ===== -->
+    <div id="adminLoginGate" class="max-w-md mx-auto hidden">
+      <div class="card p-8">
+        <h1 class="text-2xl font-bold text-slate-900 mb-1">Admin Login</h1>
+        <p class="text-slate-500 text-sm mb-6">Restricted access. Please sign in with your admin credentials.</p>
+        <form id="adminLoginForm" class="space-y-4">
+          <div>
+            <label class="label-field" for="adminEmail">Email Address</label>
+            <input class="input-field" type="email" id="adminEmail" required />
+          </div>
+          <div>
+            <label class="label-field" for="adminPassword">Password</label>
+            <input class="input-field" type="password" id="adminPassword" required />
+          </div>
+          <button type="submit" id="adminLoginBtn" class="btn-primary w-full">Log In</button>
+        </form>
+        <p class="text-xs text-slate-400 mt-5 text-center">Default seeded credentials: admin@localmarket.com / admin123</p>
+      </div>
+    </div>
+
+    <!-- ===== Admin Dashboard (shown once authenticated as admin) ===== -->
+    <div id="adminDashboardArea" class="hidden">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Admin Dashboard</h1>
+          <p class="text-slate-500 text-sm mt-1">Platform-wide overview and management tools.</p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div id="adminStatsGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+        <div class="col-span-full flex justify-center py-6"><div class="spinner"></div></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="border-b border-slate-200 mb-6 overflow-x-auto">
+        <nav class="flex gap-6 whitespace-nowrap">
+          <button data-tab="overview" class="admin-tab-btn pb-3 border-b-2 border-blue-700 text-blue-700 font-semibold">Overview</button>
+          <button data-tab="users" class="admin-tab-btn pb-3 border-b-2 border-transparent text-slate-500 font-semibold">Manage Users</button>
+          <button data-tab="vendors" class="admin-tab-btn pb-3 border-b-2 border-transparent text-slate-500 font-semibold">Manage Vendors</button>
+          <button data-tab="products" class="admin-tab-btn pb-3 border-b-2 border-transparent text-slate-500 font-semibold">Manage Products</button>
+          <button data-tab="orders" class="admin-tab-btn pb-3 border-b-2 border-transparent text-slate-500 font-semibold">Manage Orders</button>
+          <button data-tab="categories" class="admin-tab-btn pb-3 border-b-2 border-transparent text-slate-500 font-semibold">Categories</button>
+        </nav>
+      </div>
+
+      <!-- Overview Tab -->
+      <section id="admin-tab-overview" class="admin-tab-panel">
+        <h2 class="font-semibold text-lg text-slate-800 mb-4">Recent Orders</h2>
+        <div id="recentOrdersContainer" class="card overflow-x-auto">
+          <div class="flex justify-center py-10"><div class="spinner"></div></div>
+        </div>
+      </section>
+
+      <!-- Manage Users Tab -->
+      <section id="admin-tab-users" class="admin-tab-panel hidden">
+        <div class="flex items-center gap-3 mb-4">
+          <input type="text" id="userSearchInput" class="input-field max-w-xs" placeholder="Search customers by name/email..." />
+        </div>
+        <div class="card overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-left text-slate-500">
+              <tr><th class="p-4">Name</th><th class="p-4">Email</th><th class="p-4">Phone</th><th class="p-4">Status</th><th class="p-4">Joined</th><th class="p-4 text-right">Actions</th></tr>
+            </thead>
+            <tbody id="usersTableBody"><tr><td colspan="6" class="p-8 text-center"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Manage Vendors Tab -->
+      <section id="admin-tab-vendors" class="admin-tab-panel hidden">
+        <div class="flex items-center gap-3 mb-4">
+          <input type="text" id="vendorSearchInput" class="input-field max-w-xs" placeholder="Search vendors by name/shop/email..." />
+        </div>
+        <div class="card overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-left text-slate-500">
+              <tr><th class="p-4">Shop</th><th class="p-4">Owner</th><th class="p-4">Email</th><th class="p-4">Products</th><th class="p-4">Status</th><th class="p-4 text-right">Actions</th></tr>
+            </thead>
+            <tbody id="vendorsTableBody"><tr><td colspan="6" class="p-8 text-center"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Manage Products Tab -->
+      <section id="admin-tab-products" class="admin-tab-panel hidden">
+        <div class="flex items-center gap-3 mb-4">
+          <input type="text" id="productSearchInput" class="input-field max-w-xs" placeholder="Search products..." />
+        </div>
+        <div class="card overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-left text-slate-500">
+              <tr><th class="p-4">Product</th><th class="p-4">Vendor</th><th class="p-4">Category</th><th class="p-4">Price</th><th class="p-4">Stock</th><th class="p-4">Status</th><th class="p-4 text-right">Actions</th></tr>
+            </thead>
+            <tbody id="adminProductsTableBody"><tr><td colspan="7" class="p-8 text-center"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Manage Orders Tab -->
+      <section id="admin-tab-orders" class="admin-tab-panel hidden">
+        <div class="flex items-center gap-3 mb-4">
+          <select id="orderStatusFilter" class="input-field max-w-xs">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Processing">Processing</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="card overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-left text-slate-500">
+              <tr><th class="p-4">Order ID</th><th class="p-4">Customer</th><th class="p-4">Date</th><th class="p-4">Total</th><th class="p-4">Status</th></tr>
+            </thead>
+            <tbody id="adminOrdersTableBody"><tr><td colspan="5" class="p-8 text-center"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Categories Tab -->
+      <section id="admin-tab-categories" class="admin-tab-panel hidden">
+        <form id="addCategoryForm" class="flex flex-col sm:flex-row gap-3 mb-6 max-w-lg">
+          <input type="text" id="newCategoryName" class="input-field" placeholder="New category name" required />
+          <button type="submit" class="btn-primary whitespace-nowrap">+ Add Category</button>
+        </form>
+        <div class="card overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-left text-slate-500">
+              <tr><th class="p-4">Name</th><th class="p-4">Description</th><th class="p-4 text-right">Actions</th></tr>
+            </thead>
+            <tbody id="categoriesTableBody"><tr><td colspan="3" class="p-8 text-center"><div class="spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-blue-900 text-white mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <h3 class="font-display font-bold text-lg mb-3">LocalMarket</h3>
+        <p class="text-blue-200 text-sm leading-relaxed">Connecting neighborhood vendors with local customers — fresh produce, handmade goods, and everyday essentials, all in one place.</p>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-3">Quick Links</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/index.html" class="footer-link">Home</a></li>
+          <li><a href="/pages/products.html" class="footer-link">Products</a></li>
+          <li><a href="/pages/about.html" class="footer-link">About Us</a></li>
+          <li><a href="/pages/contact.html" class="footer-link">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-3">Get Started</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/pages/register-customer.html" class="footer-link">Customer Sign Up</a></li>
+          <li><a href="/pages/register-vendor.html" class="footer-link">Become a Vendor</a></li>
+          <li><a href="/pages/login-customer.html" class="footer-link">Customer Login</a></li>
+          <li><a href="/pages/login-vendor.html" class="footer-link">Vendor Login</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-3">Contact Us</h4>
+        <ul class="space-y-2 text-sm text-blue-200">
+          <li>Mohali, Punjab, India</li>
+          <li>support@localmarket.com</li>
+          <li>+91 98765 43210</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-blue-800 py-4 text-center text-sm text-blue-300">
+      &copy; 2026 Local Market Online Store. Built as a university project.
+    </div>
+  </footer>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>
